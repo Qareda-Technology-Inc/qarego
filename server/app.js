@@ -14,6 +14,7 @@ import requireAdmin from './middleware/requireAdmin.js';
 // Routers
 import authRouter from './routes/auth.js';
 import rideRouter from './routes/ride.js';
+import intercityRouter from "./routes/intercity.js";
 import driverRouter from './routes/driver.js';
 import customerRouter from './routes/customer.js';
 import adminRouter from './routes/admin.js';
@@ -223,6 +224,7 @@ app.post("/vendor-applications", express.json({ limit: "20kb" }), submitVendorAp
 app.use(publicBrowseRouter);
 app.use("/auth", authRouter);
 app.use("/ride", authMiddleware, rideRouter);
+app.use("/intercity", authMiddleware, intercityRouter);
 app.use("/drivers", driverRouter);
 app.use("/customers", authMiddleware, requireAdmin, customerRouter);
 app.use("/admin", authMiddleware, requireAdmin, adminRouter);

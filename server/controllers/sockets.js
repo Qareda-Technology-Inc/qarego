@@ -1,3 +1,4 @@
+import { cancelIntercityTrip, NOW_SEARCH_MS } from "../utils/intercityTrips.js";
 import geolib from "geolib";
 import { handleCustomerCancel } from "../utils/lateCancel.js";
 import jwt from "jsonwebtoken";
@@ -188,9 +189,25 @@ const handleSocketConnection = (io) => {
         try {
           if (!isValidId(rideId)) return;
           const ride = await Ride.findOne({ _id: rideId, customer: user.id })
-            .select("rider status serviceType customer pickup.address")
+            .select("rider status serviceType customer pickup.address intercityTrip")
             .lean();
           if (!ride || ride.status === "COMPLETED") return;
+          // Out-of-town trip: paid upfront, so cancelling goes through its refund rules.
+          if (ride.intercityTrip) {
+            try {
+              const result = await cancelIntercityTrip(ride.intercityTrip, { by: "CUSTOMER", actorId: user.id, io });
+              socket.emit("rideCanceled", {
+                rideId,
+                message:
+                  result.refund > 0
+                    ? `Trip cancelled. GH₵${result.refund.toFixed(2)} is being refunded to you.`
+                    : "Trip cancelled.",
+              });
+            } catch (err) {
+              socket.emit("error", { message: err?.message || "Could not cancel the trip" });
+            }
+            return;
+          }
           // After the rider arrived: pay the rider and count it (utils/lateCancel.js). Before the
           // ride is deleted, so the record has what it needs.
           await handleCustomerCancel(ride, io);
@@ -227,7 +244,9 @@ const handleSocketConnection = (io) => {
           let retries = 0;
           let rideAccepted = false;
           let canceled = false;
-          const MAX_RETRIES = 20;
+          // Out-of-town trips are paid and fewer drivers take them: search for 10 minutes.
+          const isIntercity = !!ride.intercityTrip;
+          const MAX_RETRIES = isIntercity ? Math.ceil(NOW_SEARCH_MS / 10000) : 20;
 
           const retrySearch = async () => {
             if (canceled) return;
@@ -255,7 +274,21 @@ const handleSocketConnection = (io) => {
             console.log(`[searchrider] ride ${rideId} retry ${retries}: ${offered} rider(s) offered`);
             if (offered > 0 || retries >= MAX_RETRIES) {
               clearInterval(retryInterval);
-              if (!rideAccepted && retries >= MAX_RETRIES) {
+              if (!rideAccepted && retries >= MAX_RETRIES && isIntercity) {
+                // Paid upfront: cancel the trip with a full refund instead of just deleting it.
+                try {
+                  const result = await cancelIntercityTrip(ride.intercityTrip, {
+                    by: "SYSTEM",
+                    reason: "No driver was free to take it",
+                    io,
+                  });
+                  socket.emit("error", {
+                    message: `No driver took your out-of-town trip. GH₵${result.refund.toFixed(2)} is being refunded to you.`,
+                  });
+                } catch (err) {
+                  console.warn("[intercity] search timeout cancel:", err?.message || err);
+                }
+              } else if (!rideAccepted && retries >= MAX_RETRIES) {
                 // Only remove a ride nobody has taken; never delete an accepted trip.
                 const removed = await Ride.findOneAndDelete({
                   _id: rideId,

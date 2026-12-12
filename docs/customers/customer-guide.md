@@ -36,6 +36,19 @@ You must be at least 18 to use QareGO.
 
 You can cancel while we're finding a rider, or from the trip screen. Please cancel before the rider reaches you: cancelling after they've arrived counts toward a limit, and too many late cancels pause ride bookings for a few days.
 
+### Out-of-town trips
+
+Going to another town (for example Accra to Kumasi)? When you choose a destination far enough away (QareGO sets the distance, usually 40 km or more), the app offers an **out-of-town trip** by car instead of the normal ride options.
+
+- **Now or later.** Leave now, or **schedule** a day and time, from a couple of hours to two weeks ahead.
+- **One price for the whole journey**, shown before you book. It includes the driver's drive back.
+- **Pay when you book**, by mobile money or card. There's no cash on out-of-town trips.
+- Only car drivers who have chosen to do out-of-town trips get your trip. For a scheduled trip you get a notification when a driver confirms, with their name, car and number, and a reminder an hour before pickup.
+- When the driver sets off, track them as usual. Give them your 4-digit code at pickup.
+- If no driver takes your trip (within 10 minutes for "now", or by 30 minutes after a scheduled pickup time), it's cancelled and you're **refunded in full**.
+
+Find your bookings under **Out-of-town trips** in the menu. Cancelling is covered in *Payments, cancellations and refunds*.
+
 ## 3. Sending or receiving a parcel
 
 1. Choose **Parcel**, then **Send** (a rider takes your parcel somewhere) or **Receive** (a rider collects something and brings it to you). The Parcel screen also shows any parcel on its way and lets you **send again** to someone you've sent to before.

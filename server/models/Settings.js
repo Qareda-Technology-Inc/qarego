@@ -79,6 +79,8 @@ const settingsSchema = new Schema(
     lateCancelLimit: { type: Number, default: 0, min: 0 },
     lateCancelWindowDays: { type: Number, default: 30, min: 1 },
     lateCancelBlockDays: { type: Number, default: 3, min: 1 },
+    /** Out-of-town car trips: on/off, pricing, booking window, cancellation (utils/intercityFare.js). */
+    intercity: { type: Schema.Types.Mixed, default: null },
     /** Days without commission a new store gets when it goes live (0 = no free period). */
     storeFreePeriodDays: {
       type: Number,

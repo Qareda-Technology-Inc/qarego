@@ -76,7 +76,18 @@ export function canRiderReceiveOffer(rider, ride, settings = {}) {
 
   const vehicle = rider.driverDetails?.vehicle?.category;
   const supported = getVehicleSupportedServices(vehicle, settings);
-  return supported.includes(serviceType);
+  if (!supported.includes(serviceType)) return false;
+  // Out-of-town trips go only to car drivers who switched them on.
+  if (ride?.tripType === "INTERCITY") return isIntercityCarDriver(rider);
+  return true;
+}
+
+/** Car driver who takes out-of-town trips (see utils/intercityTrips.js). */
+function isIntercityCarDriver(rider) {
+  return (
+    String(rider?.driverDetails?.vehicle?.category || "").toLowerCase() === "comfort" &&
+    rider?.driverDetails?.intercityTrips === true
+  );
 }
 
 export function getEligibilityRejectReason(rider, ride, settings = {}) {
@@ -114,6 +125,12 @@ export function getEligibilityRejectReason(rider, ride, settings = {}) {
       return `Your vehicle (${vehicle}) is not enabled for food delivery on this platform`;
     }
     return `Your vehicle (${vehicle}) cannot accept this ${label} offer`;
+  }
+
+  if (ride?.tripType === "INTERCITY" && !isIntercityCarDriver(rider)) {
+    return vehicle !== "comfort"
+      ? "Out-of-town trips are for car drivers only"
+      : "Turn on out-of-town trips in your work settings to take this trip";
   }
 
   return null;

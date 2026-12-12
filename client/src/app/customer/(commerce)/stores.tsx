@@ -45,12 +45,9 @@ import {
   browseFilterTags,
   storeMatchesBrowseTag,
 } from "@/utils/commerceVerticalTags";
-import { calculateDistance, calculateFoodDeliveryFee } from "@/utils/mapUtils";
+import { deliverableFirst, storeDeliveryFee } from "@/utils/deliveryRange";
 import { useRefetchOnReconnect } from "@/utils/useRefetchOnReconnect";
-import {
-  ensureUserDeliveryLocation,
-  hasValidDeliveryCoords,
-} from "@/utils/ensureDeliveryLocation";
+import { ensureUserDeliveryLocation } from "@/utils/ensureDeliveryLocation";
 
 const AllStoresBrowse = () => {
   const insets = useSafeAreaInsets();
@@ -133,10 +130,11 @@ const AllStoresBrowse = () => {
   const categories = useMemo(() => browseFilterTags(typeFilter), [typeFilter]);
 
   const filtered = useMemo(() => {
-    return typeStores.filter((r) => {
+    const list = typeStores.filter((r) => {
       return categoryFilter === "All" || storeMatchesBrowseTag(r, categoryFilter);
     });
-  }, [typeStores, categoryFilter]);
+    return deliverableFirst(list, location);
+  }, [typeStores, categoryFilter, location]);
 
   const openStore = (item: Restaurant) => {
     const vertical = resolveStoreVertical(item);
@@ -147,17 +145,7 @@ const AllStoresBrowse = () => {
   };
 
   const deliveryAmount = useCallback(
-    (r: Restaurant) => {
-      if (
-        !hasValidDeliveryCoords(location) ||
-        typeof r.latitude !== "number" ||
-        typeof r.longitude !== "number"
-      ) {
-        return undefined;
-      }
-      const km = calculateDistance(r.latitude, r.longitude, location!.latitude, location!.longitude);
-      return calculateFoodDeliveryFee(km, fareRates);
-    },
+    (r: Restaurant) => storeDeliveryFee(r, location, fareRates),
     [location, fareRates]
   );
 

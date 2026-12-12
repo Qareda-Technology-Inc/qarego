@@ -39,6 +39,7 @@ import {
   type MenuItem,
 } from "@/service/foodService";
 import { calculateDistance, calculateFoodDeliveryFee } from "@/utils/mapUtils";
+import { isTooFarToDeliver } from "@/utils/deliveryRange";
 import { calculateServiceFee } from "@/utils/feeUtils";
 import { STORE_VERTICAL_CONFIG, normalizeStoreVertical } from "@/utils/storeVertical";
 import { formatCartModifierSummary, toOrderModifierPayload } from "@/utils/menuModifiers";
@@ -260,6 +261,11 @@ const FoodCart = () => {
             location!.latitude,
             location!.longitude
           );
+          if (isTooFarToDeliver(km)) {
+            setDeliveryQuote(null);
+            setQuoteError(`Too far to deliver (${Math.round(km).toLocaleString()} km away)`);
+            return;
+          }
           const fee = calculateFoodDeliveryFee(km, serviceFeeConfig.fareRates);
           setDeliveryQuote({ km, fee });
           setQuoteError(null);

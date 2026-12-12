@@ -17,6 +17,7 @@ type PushTarget = {
   orderId?: string;
   restaurantId?: string;
   menuItemId?: string;
+  tripId?: string;
 };
 
 /** Push data arrives as strings; on Android it can sit on the FCM message instead of content. */
@@ -40,6 +41,7 @@ function targetFromResponse(response: NotificationResponse | null | undefined): 
     orderId: typeof data.orderId === "string" ? data.orderId : undefined,
     restaurantId: typeof data.restaurantId === "string" ? data.restaurantId : undefined,
     menuItemId: typeof data.menuItemId === "string" ? data.menuItemId : undefined,
+    tripId: typeof data.tripId === "string" ? data.tripId : undefined,
   };
 }
 
@@ -130,6 +132,16 @@ export function PushNotificationBootstrap() {
       // Offers show on the home screen. Never pull a rider out of a trip they're on.
       if (!pathname.startsWith("/rider/liveride") && pathname !== "/rider/home") {
         router.navigate("/rider/home");
+      }
+      return;
+    }
+    // Out-of-town trips: the customer's trip page, or the driver's Upcoming trips.
+    if ((pending.type === "intercity_trip" || pending.type === "intercity_trip_available") && pending.tripId) {
+      if (role === "customer") {
+        const path = `/customer/intercity/${pending.tripId}`;
+        if (pathname !== path) router.push(path as never);
+      } else if (role === "rider" && !pathname.startsWith("/rider/liveride") && pathname !== "/rider/intercity") {
+        router.push("/rider/intercity" as never);
       }
       return;
     }

@@ -13,6 +13,7 @@ const RiderLayout = () => {
       <Stack.Screen name="liveride" />
       <Stack.Screen name="earnings" />
       <Stack.Screen name="services" />
+      <Stack.Screen name="intercity" />
       <Stack.Screen name="reliability" />
       <Stack.Screen name="analytics" />
     </Stack>

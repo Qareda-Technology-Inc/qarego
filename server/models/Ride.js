@@ -53,6 +53,9 @@ const rideSchema = new Schema(
     noRiderAlertSentAt: { type: Date, default: null },
     /** App-generated id for this booking attempt; makes retries duplicate-safe. */
     clientRequestId: { type: String, default: null },
+    /** Out-of-town car trip (models/IntercityTrip.js): paid upfront, offered only to opted-in car drivers. */
+    tripType: { type: String, enum: ["CITY", "INTERCITY"], default: "CITY" },
+    intercityTrip: { type: Schema.Types.ObjectId, ref: "IntercityTrip", default: null },
     /** Parcel only: recipient handoff code (pickup uses `otp`). Secret: see RIDE_CODE_FIELDS. */
     deliveryOtp: { type: String, default: null, select: false },
     foodOrder: { type: Schema.Types.ObjectId, ref: "FoodOrder", default: null },

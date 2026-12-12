@@ -67,6 +67,7 @@ iOS native build notes:
 ### Domain model
 - `Ride` is the unit of rider work. `serviceType` is `RIDE | DELIVERY | FOOD`. Commerce vertical (`FOOD | GROCERY | PHARMACY`) and payment (`CASH | MOBILE_MONEY`) are stored on the ride. Status flow: `SEARCHING_FOR_RIDER → START → ARRIVED → IN_PROGRESS → COMPLETED`.
 - A `FoodOrder` (used by every commerce vertical) creates a linked courier `Ride` (`FoodOrder.ride`) through `utils/foodOrderFlow.js`. Offers go to eligible riders via `rideOfferBroadcast.js` / `offerRanking.js` / `riderServiceEligibility.js`. Settlement is in `tripSettlement.js` and `foodOrderSettlement.js`.
+- Out-of-town car trips: `IntercityTrip` (`utils/intercityTrips.js`, rules in `utils/intercityFare.js`, Settings `intercity`, off by default). Paid upfront through Paystack, then a linked `Ride` (`tripType: INTERCITY`, already `PAID`) is created when it goes out (now) or when the driver starts it (scheduled). Only car drivers with `driverDetails.intercityTrips` get them. The fare and cancel split are in the shared money fixture.
 - Who sees which price: the customer sees the full total (food + service fee + delivery). The merchant sees the **food subtotal only**, and merchant revenue figures use the food subtotal. The rider sees the fare, gross and net after commission.
 
 ### Real-time (`server/controllers/sockets.js`)
@@ -83,7 +84,7 @@ Rooms: `onDuty`, `rider_<id>`, `ride_<id>`, `food_order_<id>`, `customer_<id>`, 
 - Merchant sockets and uploads connect directly to `NEXT_PUBLIC_SOCKET_URL` / `NEXT_PUBLIC_API_BASE_URL`. Use the LAN IP for kitchen tablets. `NEXT_PUBLIC_*` values are fixed at build time, so redeploy after changing them on Vercel.
 
 ### Logic duplicated across apps
-Some helpers exist in both `server/utils/*.js` and `client/src/utils/*.ts`, and some also in `admin/src/lib`: `offerRanking`, `earningsBreakdown`, `commerceOrderCopy`, `commerceVerticalTags`, `menuModifiers`, `mediaLimits`, `prepareImage` (merchant + admin: crop/shrink before upload), `prescription`, `reviewLogin`, `parcelMode`, `currency`. They are not shared packages. When you change rules in one, check the copies.
+Some helpers exist in both `server/utils/*.js` and `client/src/utils/*.ts`, and some also in `admin/src/lib`: `offerRanking`, `earningsBreakdown`, `commerceOrderCopy`, `commerceVerticalTags`, `menuModifiers`, `mediaLimits`, `prepareImage` (merchant + admin: crop/shrink before upload), `prescription`, `reviewLogin`, `parcelMode`, `currency`, and the 25 km store delivery limit (`server/utils/deliveryFare.js` ↔ `client/src/utils/deliveryRange.ts`). They are not shared packages. When you change rules in one, check the copies.
 
 ## Deployment & config
 API on Render (`https://qarego.onrender.com`), admin and merchant on Vercel, mobile via EAS (`client/eas.json`; Firebase files uploaded with `npm run eas:firebase-env`). Each app has a `.env.example`. More setup docs: `FIREBASE_PUSH_SETUP.md`, `server/PAYSTACK_SETUP.md`, `server/ARKASEL_SETUP.md`.

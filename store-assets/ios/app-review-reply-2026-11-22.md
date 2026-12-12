@@ -9,7 +9,7 @@ BUILD with the new build number.
 
 Hello,
 
-Thank you for the review. We have fixed both issues. Please review version 1.0.6 (BUILD).
+Thank you for the review. We have fixed both issues. Please review version 1.0.6 (41).
 
 Guideline 5.1.2(i) - Data Use and Sharing
 

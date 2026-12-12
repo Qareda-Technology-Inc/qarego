@@ -154,6 +154,13 @@ const RiderRidesItem: FC<{ item: RideItem; removeIt: () => void; isBestOffer?: b
               #{item?._id?.slice(0, 8).toUpperCase()}
             </CustomText>
           </View>
+          {(item as { tripType?: string }).tripType === "INTERCITY" ? (
+            <View style={[orderStyles.offerTypeBadge, { backgroundColor: "#7C3AED" }]}>
+              <CustomText fontSize={10} fontFamily="SemiBold" style={{ color: "#fff" }}>
+                Out of town · paid
+              </CustomText>
+            </View>
+          ) : null}
           {(item.serviceType === "DELIVERY" || item.serviceType === "FOOD") && (
             <View style={[orderStyles.offerTypeBadge, { backgroundColor: badge.color }]}>
               <CustomText fontSize={10} fontFamily="SemiBold" style={{ color: "#fff" }}>

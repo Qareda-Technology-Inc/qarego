@@ -43,6 +43,7 @@ import {
   storeHeroBackground,
 } from "@/utils/storeVertical";
 import { calculateDistance, calculateFoodDeliveryFee } from "@/utils/mapUtils";
+import { isTooFarToDeliver, tooFarMessage } from "@/utils/deliveryRange";
 import { useRefetchOnReconnect } from "@/utils/useRefetchOnReconnect";
 import {
   ensureUserDeliveryLocation,
@@ -320,8 +321,9 @@ const RestaurantMenu = () => {
       location!.latitude,
       location!.longitude
     );
+    if (isTooFarToDeliver(km)) return { km, fee: null, tooFar: true as const };
     const fee = calculateFoodDeliveryFee(km, serviceFeeConfig.fareRates);
-    return { km, fee };
+    return { km, fee, tooFar: false as const };
   }, [restaurant, location, serviceFeeConfig.fareRates]);
 
   const pushToCart = (
@@ -610,8 +612,10 @@ const RestaurantMenu = () => {
                 ? "Estimating delivery…"
                 : locationError
                   ? "Enable location for delivery estimate"
-                  : deliveryEstimate
-                    ? `${deliveryEstimate.km.toFixed(1)} km · est. ${formatCurrency(deliveryEstimate.fee)}`
+                  : deliveryEstimate?.tooFar
+                    ? "Too far to deliver to your address"
+                    : deliveryEstimate
+                    ? `${deliveryEstimate.km.toFixed(1)} km · est. ${formatCurrency(deliveryEstimate.fee ?? 0)}`
                     : "Set delivery location"}
             </CustomText>
             {heroTagline ? (
@@ -640,6 +644,20 @@ const RestaurantMenu = () => {
                         restaurant.todayHours ? ` · today ${restaurant.todayHours}` : ""
                       }, ordering opens when they do.`
                     : "Not accepting orders right now."}
+                </CustomText>
+              </View>
+            </View>
+          ) : null}
+
+          {deliveryEstimate?.tooFar ? (
+            <View style={[styles.closedBanner, styles.tooFarBanner]}>
+              <Ionicons name="location-outline" size={18} color="#1565c0" />
+              <View style={{ flex: 1 }}>
+                <CustomText fontFamily="SemiBold" fontSize={14} style={{ color: "#0b2a4a" }}>
+                  Outside this store's delivery area
+                </CustomText>
+                <CustomText fontSize={12} style={{ color: "#1565c0", marginTop: 2 }}>
+                  {tooFarMessage(deliveryEstimate.km)} You can still browse the menu.
                 </CustomText>
               </View>
             </View>
@@ -886,6 +904,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#f9fafb",
     borderRadius: 12,
   },
+  tooFarBanner: { backgroundColor: "#e8f4ff", borderColor: "#bfdcfa" },
   closedBanner: {
     flexDirection: "row",
     alignItems: "center",

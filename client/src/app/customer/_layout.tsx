@@ -23,6 +23,7 @@ const CustomerLayout = () => {
       <Stack.Screen name="selectlocations" />
       <Stack.Screen name="ridebooking" />
       <Stack.Screen name="liveride" />
+      <Stack.Screen name="intercity" options={{ headerShown: false }} />
       <Stack.Screen name="profile" />
       <Stack.Screen name="notifications" />
     </Stack>

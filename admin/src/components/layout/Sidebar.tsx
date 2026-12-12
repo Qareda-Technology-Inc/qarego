@@ -24,6 +24,7 @@ import {
   History,
   Flag,
   Package,
+  Route,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
@@ -39,6 +40,7 @@ const navigation = [
   { name: 'Dispatch', href: '/dispatch', icon: Radio },
   { name: 'Customers', href: '/customers', icon: Users },
   { name: 'Trips', href: '/trips', icon: MapPin },
+  { name: 'Out-of-town', href: '/intercity', icon: Route },
   { name: 'Chat reports', href: '/chat-reports', icon: Flag },
   { name: 'Vendors', href: '/vendors', icon: Store },
   { name: 'Store approvals', href: '/store-approvals', icon: BadgeCheck },

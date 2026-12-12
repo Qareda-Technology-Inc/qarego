@@ -26,6 +26,7 @@ import { createFoodOrder, fetchFoodCheckoutSettings, fetchRestaurants, type Rest
 import { useUserStore } from "@/store/userStore";
 import { ensureUserDeliveryLocation, hasValidDeliveryCoords } from "@/utils/ensureDeliveryLocation";
 import { calculateDistance, calculateFoodDeliveryFee } from "@/utils/mapUtils";
+import { isTooFarToDeliver } from "@/utils/deliveryRange";
 import { MAX_PRESCRIPTION_PHOTOS } from "@/utils/prescription";
 import { pickPrescriptionImage } from "@/utils/pickPrescriptionImage";
 import { uploadMediaUri } from "@/service/mediaUpload";
@@ -106,7 +107,9 @@ export default function SendPrescriptionScreen() {
   const selected = sorted.find((x) => x.r._id === selectedId) ?? null;
   const pickupAllowed = !!selected?.r.allowsPickup;
   const fulfillment = mode === "PICKUP" && pickupAllowed ? "PICKUP" : "DELIVERY";
-  const deliveryFee = selected?.km != null ? calculateFoodDeliveryFee(selected.km, rates) : null;
+  const selectedTooFar = isTooFarToDeliver(selected?.km);
+  const deliveryFee =
+    selected?.km != null && !selectedTooFar ? calculateFoodDeliveryFee(selected.km, rates) : null;
 
   const visible = showAll ? sorted : sorted.slice(0, SHOWN_PHARMACIES);
   // Keep the chosen one in view even when it's further down the list.
@@ -115,7 +118,9 @@ export default function SendPrescriptionScreen() {
   const photoUrls = photos.map((p) => p.url);
   const hasSomething = photoUrls.length > 0 || note.trim().length >= 3;
   const ready =
-    hasSomething && !uploading && !!selected?.r.isOpen && (fulfillment === "PICKUP" || hasCoords) && online;
+    hasSomething && !uploading && !!selected?.r.isOpen &&
+    (fulfillment === "PICKUP" || (hasCoords && !selectedTooFar)) &&
+    online;
 
   const clientRequestId = useRequestId(
     JSON.stringify([selectedId, photoUrls, note.trim(), fulfillment, paymentMethod, location?.latitude, location?.longitude])
@@ -268,7 +273,8 @@ export default function SendPrescriptionScreen() {
             <View style={styles.list}>
               {visible.map(({ r, km }) => {
                 const on = r._id === selectedId;
-                const fee = km != null ? calculateFoodDeliveryFee(km, rates) : null;
+                const tooFar = isTooFarToDeliver(km);
+                const fee = km != null && !tooFar ? calculateFoodDeliveryFee(km, rates) : null;
                 return (
                   <TouchableOpacity
                     key={r._id}
@@ -288,7 +294,10 @@ export default function SendPrescriptionScreen() {
                       </CustomText>
                       <CustomText fontSize={12} color="#64748b" numberOfLines={1}>
                         {r.isOpen
-                          ? [km != null ? `${km.toFixed(1)} km` : null, fee != null ? `Delivery ${formatCurrency(fee)}` : null]
+                          ? [
+                              km != null ? `${km.toFixed(1)} km` : null,
+                              tooFar ? "Too far to deliver" : fee != null ? `Delivery ${formatCurrency(fee)}` : null,
+                            ]
                               .filter(Boolean)
                               .join(" · ") || r.address || "Open"
                           : r.openLabel || "Closed"}
@@ -386,6 +395,8 @@ export default function SendPrescriptionScreen() {
             ? "Add a photo, or write what you need"
             : selected && !selected.r.isOpen
             ? "Choose an open pharmacy"
+            : fulfillment === "DELIVERY" && selectedTooFar
+            ? "This pharmacy is too far to deliver to your address"
             : fulfillment === "DELIVERY" && deliveryFee != null
             ? `Free to send. Medicines + ${formatCurrency(deliveryFee)} delivery, after you approve.`
             : "Free to send. You only pay after you approve the price."}

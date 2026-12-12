@@ -1,3 +1,4 @@
+import { normalizeIntercityInput, intercityPolicy } from '../../utils/intercityFare.js';
 // Admin settings: global settings and alert-sound uploads.
 import Settings from "../../models/Settings.js";
 import { StatusCodes } from "http-status-codes";
@@ -17,6 +18,7 @@ const withGas = (settings) => ({
   gas: getGasConfig(settings),
   orderAlerts: getOrderAlertConfig(settings),
   appVersions: getAppVersionConfig(settings),
+  intercity: intercityPolicy(settings),
   emailConfigured: isEmailConfigured(),
 });
 
@@ -51,6 +53,7 @@ export const updateSettingsAdmin = async (req, res) => {
       lateCancelLimit,
       lateCancelWindowDays,
       lateCancelBlockDays,
+      intercity,
       commissionByService,
       vehicleCapabilityPolicy,
       serviceMaintenance,
@@ -118,6 +121,11 @@ export const updateSettingsAdmin = async (req, res) => {
     if (Number.isInteger(lateCancelLimit) && lateCancelLimit >= 0) settings.lateCancelLimit = lateCancelLimit;
     if (Number.isInteger(lateCancelWindowDays) && lateCancelWindowDays >= 1) settings.lateCancelWindowDays = lateCancelWindowDays;
     if (Number.isInteger(lateCancelBlockDays) && lateCancelBlockDays >= 1) settings.lateCancelBlockDays = lateCancelBlockDays;
+    const nextIntercity = normalizeIntercityInput(intercity, settings.intercity);
+    if (nextIntercity) {
+      settings.intercity = nextIntercity;
+      settings.markModified('intercity');
+    }
     if (typeof storeDebtLimit === 'number' && Number.isFinite(storeDebtLimit) && storeDebtLimit >= 0) {
       settings.storeDebtLimit = Math.round(storeDebtLimit * 100) / 100;
     }

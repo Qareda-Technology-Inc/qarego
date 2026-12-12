@@ -45,6 +45,15 @@ You must be at least 18, hold a valid licence for your vehicle, and keep your ve
    - **Cash:** collect the fare shown.
    - **Mobile money:** the customer pays in the app after the trip. You'll see "Waiting for the customer to pay". You don't need to wait for it.
 
+### Out-of-town trips (car drivers)
+Longer car trips to another town, which the customer has **already paid** in the app. Switch them on under **Out-of-town trips** in the menu; you only get them if you do.
+
+- **Trips for now** arrive as normal offers, marked **Out of town · paid**.
+- **Scheduled trips** wait in **Out-of-town trips → Trips to take**, and you get a notification when one is booked. Tap **Take trip** to commit to it. Trips you take must be at least 4 hours apart.
+- You get a reminder the day before (for trips taken more than a day ahead) and 1 hour before. From 1 hour before pickup, tap **Start trip**. It then runs like a normal ride: go to the pickup, enter the customer's code, drive, end the trip.
+- **Can't make it?** Tap **I can't make it** as early as you can, so another driver can take it. The customer is told, and you won't be offered that trip again. Please don't take trips you might not do.
+- There's no cash to collect. The fare (which includes your drive back) goes into your wallet when you end the trip, less the ride commission.
+
 ### Parcels
 1. Go to the pickup point and collect the parcel. The job shows its size and what's inside; parcels marked **Fragile** must be handled with care.
 2. Take it to the drop-off.
@@ -103,6 +112,7 @@ A customer who hasn't paid for a mobile money trip can't book again until they p
 ## 6. Cancellations
 
 - **Customers** can cancel a ride or parcel while it's being arranged or during the trip. **If they cancel after you've arrived** (or during the trip), QareGO pays you a fee for your time, added to your wallet as "Cancellation pay". The amount is set by QareGO and shown in your history.
+- **Out-of-town trips:** if the customer cancels close to pickup after you've accepted (or after you've set off on a "now" trip), you get the cancellation fee QareGO sets (usually 10% of the fare), added to your wallet as "Cancellation pay". Cancelling earlier is free for them and you get nothing, so keep an eye on your Upcoming trips.
 - **If a store cancels** an order after you've set off, you're paid: **half** the delivery fee once you've accepted, the **full** fee once you've reached the store or are carrying the order. It's added to your wallet.
 - **If you can't complete a job**, contact the customer and QareGO support straight away. Don't just abandon it.
 

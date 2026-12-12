@@ -121,6 +121,12 @@ const SideDrawer: FC<SideDrawerProps> = ({ visible, onClose, role }) => {
       badgeTone: "neutral",
     },
     {
+      icon: "car-outline",
+      label: "Out-of-town trips",
+      library: Ionicons,
+      href: "/rider/intercity",
+    },
+    {
       icon: "wallet-outline",
       label: "Earnings",
       library: Ionicons,
@@ -158,6 +164,12 @@ const SideDrawer: FC<SideDrawerProps> = ({ visible, onClose, role }) => {
       label: "Orders",
       library: Ionicons,
       href: "/customer/orders",
+    },
+    {
+      icon: "car-outline",
+      label: "Out-of-town trips",
+      library: Ionicons,
+      href: "/customer/intercity",
     },
     {
       icon: "shield-checkmark-outline",

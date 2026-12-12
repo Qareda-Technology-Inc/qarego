@@ -16,7 +16,10 @@ import { useRoute } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUserStore } from "@/store/userStore";
 import { StatusBar } from "expo-status-bar";
-import { calculateFare, type FareRateStructure } from "@/utils/mapUtils";
+import { calculateDistance, calculateFare, type FareRateStructure } from "@/utils/mapUtils";
+import IntercityBookingPanel from "@/components/customer/IntercityBookingPanel";
+import { fetchIntercityPolicy } from "@/service/intercityService";
+import { isIntercityDistance, type IntercityPolicy } from "@/utils/intercityFare";
 import { fetchRideFareRates } from "@/service/rideService";
 import RoutesMap from "@/components/customer/RoutesMap";
 import CustomText from "@/components/shared/CustomText";
@@ -134,6 +137,7 @@ const RideBooking = () => {
   const [parcelPhotoUrl, setParcelPhotoUrl] = useState<string | null>(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [fareRates, setFareRates] = useState<FareRateStructure | null>(null);
+  const [intercityPolicy, setIntercityPolicy] = useState<IntercityPolicy | null>(null);
   const [sheetIndex, setSheetIndex] = useState(0);
 
   const busyVehicleSet = useMemo(() => {
@@ -161,6 +165,11 @@ const RideBooking = () => {
     fetchRideFareRates()
       .then((rates) => {
         if (!cancelled) setFareRates(rates);
+      })
+      .catch(() => {});
+    fetchIntercityPolicy()
+      .then((policy) => {
+        if (!cancelled) setIntercityPolicy(policy);
       })
       .catch(() => {});
     return () => {
@@ -353,6 +362,13 @@ const RideBooking = () => {
     }
     return null;
   }, [item?.drop_latitude, item?.drop_longitude, item?.drop_address]);
+
+  // Long car trips become out-of-town trips (priced on straight-line km, like the server).
+  const straightKm = useMemo(
+    () => (pickup && drop ? calculateDistance(pickup.latitude, pickup.longitude, drop.latitude, drop.longitude) : 0),
+    [pickup, drop]
+  );
+  const intercityMode = serviceType === "RIDE" && !!pickup && !!drop && isIntercityDistance(straightKm, intercityPolicy);
 
   const openExternalRoute = useCallback(() => {
     if (!pickup || !drop) {
@@ -593,6 +609,16 @@ const RideBooking = () => {
           showsVerticalScrollIndicator={true}
           keyboardShouldPersistTaps="handled"
         >
+          {intercityMode && intercityPolicy && pickup && drop ? (
+            <IntercityBookingPanel
+              policy={intercityPolicy}
+              pickup={pickup}
+              drop={drop}
+              distanceKm={straightKm}
+              online={online}
+            />
+          ) : (
+          <>
             {isParcelFlow ? (
               <View style={styles.parcelSheetHeader}>
                 <View style={styles.parcelSheetIcon}>
@@ -863,11 +889,13 @@ const RideBooking = () => {
                 onPress={handleRideBooking}
               />
             </View>
+          </>
+          )}
         </BottomSheetScrollView>
       </BottomSheet>
 
       <SpotlightTour
-        visible={showRideTip}
+        visible={showRideTip && !intercityMode}
         steps={rideTipSteps}
         onDone={(shown) => {
           if (shown) markTipSeen(tipUserId, "tip:ridebooking");

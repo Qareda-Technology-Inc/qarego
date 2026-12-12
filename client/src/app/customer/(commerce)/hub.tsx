@@ -42,14 +42,11 @@ import {
   browseFilterTags,
   storeMatchesBrowseTag,
 } from "@/utils/commerceVerticalTags";
-import { calculateDistance, calculateFoodDeliveryFee } from "@/utils/mapUtils";
+import { deliverableFirst, storeDeliveryFee } from "@/utils/deliveryRange";
 import { useRefetchOnReconnect } from "@/utils/useRefetchOnReconnect";
 import { useConnectivity } from "@/service/connectivity";
 import EmptyStateCard from "@/components/shared/EmptyStateCard";
-import {
-  ensureUserDeliveryLocation,
-  hasValidDeliveryCoords,
-} from "@/utils/ensureDeliveryLocation";
+import { ensureUserDeliveryLocation } from "@/utils/ensureDeliveryLocation";
 
 const CommerceHome = () => {
   const insets = useSafeAreaInsets();
@@ -125,33 +122,43 @@ const CommerceHome = () => {
   }, [verticalRestaurants, categoryFilter]);
 
   const topPicks = useMemo(
-    () => [...filtered].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 6),
-    [filtered]
+    () =>
+      deliverableFirst(
+        [...filtered].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)),
+        location
+      ).slice(0, 6),
+    [filtered, location]
   );
 
   const quickDelivery = useMemo(
     () =>
-      [...filtered]
-        .sort((a, b) => (a.estimatedPrepMinutes ?? 99) - (b.estimatedPrepMinutes ?? 99))
-        .slice(0, 6),
-    [filtered]
+      deliverableFirst(
+        [...filtered].sort((a, b) => (a.estimatedPrepMinutes ?? 99) - (b.estimatedPrepMinutes ?? 99)),
+        location
+      ).slice(0, 6),
+    [filtered, location]
   );
 
   const newOnQarego = useMemo(
     () =>
-      [...filtered]
-        .sort((a, b) => {
+      deliverableFirst(
+        [...filtered].sort((a, b) => {
           const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
           const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
           return bTime - aTime;
-        })
-        .slice(0, 6),
-    [filtered]
+        }),
+        location
+      ).slice(0, 6),
+    [filtered, location]
   );
 
   const exploreAllStores = useMemo(
-    () => [...restaurants].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)),
-    [restaurants]
+    () =>
+      deliverableFirst(
+        [...restaurants].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)),
+        location
+      ),
+    [restaurants, location]
   );
 
   const openStore = (item: Restaurant) => {
@@ -170,17 +177,7 @@ const CommerceHome = () => {
   };
 
   const deliveryAmount = useCallback(
-    (r: Restaurant) => {
-      if (
-        !hasValidDeliveryCoords(location) ||
-        typeof r.latitude !== "number" ||
-        typeof r.longitude !== "number"
-      ) {
-        return undefined;
-      }
-      const km = calculateDistance(r.latitude, r.longitude, location!.latitude, location!.longitude);
-      return calculateFoodDeliveryFee(km, fareRates);
-    },
+    (r: Restaurant) => storeDeliveryFee(r, location, fareRates),
     [location, fareRates]
   );
 

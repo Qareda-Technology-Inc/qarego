@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/Label';
 import { CURRENCY_SYMBOL } from '@/lib/currency';
 import { authFetch, fetcher, getApiBaseUrl } from '@/lib/api';
 import { notify } from '@/lib/notify';
-import { Save, Loader2, Volume2, Receipt, Percent, Radar, PauseCircle, Store, Bell, RotateCcw, Smartphone } from 'lucide-react';
+import { Save, Loader2, Volume2, Receipt, Percent, Radar, PauseCircle, Store, Bell, RotateCcw, Smartphone, Car } from 'lucide-react';
 import { SettingsCheckboxOption } from '@/components/SettingsCheckboxOption';
 import { SettingsAudioUpload } from '@/components/SettingsAudioUpload';
 import { MenuCategoryLayoutsCard } from '@/components/MenuCategoryLayoutsCard';
@@ -35,6 +35,29 @@ function parsePercent(raw: string, fallback: number): number {
 /** 0.15 → "15" (rounded so 0.07 doesn't show as 7.000000000000001). */
 function toPercentText(fraction: number): string {
   return String(Math.round(fraction * 100 * 100) / 100);
+}
+
+/** The out-of-town form as the numbers the server stores. */
+function intercityNumbers(f: Form['intercity']) {
+  return {
+    enabled: f.enabled,
+    minKm: parseMoney(f.minKm, 40),
+    baseFare: parseMoney(f.baseFare, 50),
+    perKmRate: parseMoney(f.perKmRate, 6),
+    returnShare: parsePercent(f.returnShare, 0.3),
+    minimumFare: parseMoney(f.minimumFare, 300),
+    cancelFreeHours: parseMoney(f.cancelFreeHours, 2),
+    cancelFeeRate: parsePercent(f.cancelFeeRate, 0.1),
+    minHoursAhead: Math.max(0.5, parseMoney(f.minHoursAhead, 2)),
+    maxDaysAhead: Math.max(1, Math.round(parseMoney(f.maxDaysAhead, 14))),
+    noDriverAlertHours: Math.max(0.5, parseMoney(f.noDriverAlertHours, 3)),
+  };
+}
+
+/** Same rule as server/utils/intercityFare.js (shown as examples only; the server prices trips). */
+function intercityFareExample(km: number, p: ReturnType<typeof intercityNumbers>): number {
+  const distancePart = km * p.perKmRate;
+  return Math.round(Math.max(p.baseFare + distancePart * (1 + p.returnShare), p.minimumFare) * 100) / 100;
 }
 
 function parseMoney(raw: string, fallback: number): number {
@@ -86,6 +109,19 @@ type Form = {
     maxPickupKm: string;
   };
   pause: { RIDE: boolean; DELIVERY: boolean; FOOD: boolean };
+  intercity: {
+    enabled: boolean;
+    minKm: string;
+    baseFare: string;
+    perKmRate: string;
+    returnShare: string;
+    minimumFare: string;
+    cancelFreeHours: string;
+    cancelFeeRate: string;
+    minHoursAhead: string;
+    maxDaysAhead: string;
+    noDriverAlertHours: string;
+  };
 };
 
 const TABS = [
@@ -93,6 +129,7 @@ const TABS = [
   { key: 'commission', label: 'Commission', icon: Percent, parts: ['commission'] },
   { key: 'dispatch', label: 'Dispatch', icon: Radar, parts: ['vehiclePolicy', 'reliability', 'ranking'] },
   { key: 'pause', label: 'Pause services', icon: PauseCircle, parts: ['pause'] },
+  { key: 'intercity', label: 'Out-of-town', icon: Car, parts: ['intercity'] },
   { key: 'stores', label: 'Store app', icon: Store, parts: [] },
   { key: 'sounds', label: 'Alert sounds', icon: Bell, parts: [] },
   { key: 'appUpdates', label: 'App updates', icon: Smartphone, parts: [] },
@@ -115,6 +152,7 @@ function formFromSettings(data: any): Form {
   const rp = data.reliabilityPolicy || {};
   const rw = data.dispatchRankingWeights || {};
   const sm = data.serviceMaintenance || {};
+  const ic = data.intercity || {};
   const fares: FareForm = {};
   for (const v of VEHICLES) {
     const r = data.fareRates?.[v] || {};
@@ -162,6 +200,19 @@ function formFromSettings(data: any): Form {
       maxPickupKm: String(rw.maxPickupKm ?? 25),
     },
     pause: { RIDE: !!sm.RIDE, DELIVERY: !!sm.DELIVERY, FOOD: !!sm.FOOD },
+    intercity: {
+      enabled: !!ic.enabled,
+      minKm: String(ic.minKm ?? 40),
+      baseFare: String(ic.baseFare ?? 50),
+      perKmRate: String(ic.perKmRate ?? 6),
+      returnShare: toPercentText(ic.returnShare ?? 0.3),
+      minimumFare: String(ic.minimumFare ?? 300),
+      cancelFreeHours: String(ic.cancelFreeHours ?? 2),
+      cancelFeeRate: toPercentText(ic.cancelFeeRate ?? 0.1),
+      minHoursAhead: String(ic.minHoursAhead ?? 2),
+      maxDaysAhead: String(ic.maxDaysAhead ?? 14),
+      noDriverAlertHours: String(ic.noDriverAlertHours ?? 3),
+    },
   };
 }
 
@@ -233,6 +284,12 @@ function payloadFor(tab: TabKey, f: Form): Record<string, unknown> | string {
       };
     case 'pause':
       return { serviceMaintenance: f.pause };
+    case 'intercity': {
+      const ic = intercityNumbers(f.intercity);
+      if (ic.minKm < 1) return 'Minimum distance must be at least 1 km.';
+      if (ic.maxDaysAhead < 1) return 'Customers must be able to book at least 1 day ahead.';
+      return { intercity: ic };
+    }
     default:
       return {};
   }
@@ -831,6 +888,63 @@ function SettingsTabs() {
                   description="No new store-delivery jobs are offered to riders. Stores can still receive orders."
                   activeHint="Store deliveries are paused (once saved)."
                 />
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {tab === 'intercity' ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Out-of-town trips</CardTitle>
+                <CardDescription>
+                  Car trips to another town. When a car trip is at least the minimum distance, the app prices it with
+                  these rates, the customer pays upfront by mobile money or card, and only car drivers who switched on
+                  out-of-town trips get it. Customers can go now or book ahead. Trips and refunds are on the
+                  Out-of-town page.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-5 text-gray-900">
+                <SettingsCheckboxOption
+                  id="intercity-enabled"
+                  checked={form.intercity.enabled}
+                  onChange={(enabled) => update('intercity', { enabled })}
+                  title="Offer out-of-town trips"
+                  description="Needs mobile money (Paystack) switched on. Older app versions keep booking long trips as normal rides."
+                  activeHint="Customers can book out-of-town trips (once saved)."
+                />
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <Field id="icMinKm" label="Starts at (km, straight line)" step="1" value={form.intercity.minKm} onChange={(minKm) => update('intercity', { minKm })} />
+                  <Field id="icBase" label={`Base fare (${CURRENCY_SYMBOL})`} step="1" value={form.intercity.baseFare} onChange={(baseFare) => update('intercity', { baseFare })} />
+                  <Field id="icPerKm" label={`Per km (${CURRENCY_SYMBOL})`} step="0.1" value={form.intercity.perKmRate} onChange={(perKmRate) => update('intercity', { perKmRate })} />
+                  <Field id="icReturn" label="Drive-back allowance (%)" hint="Added to the per-km part" step="1" max="100" value={form.intercity.returnShare} onChange={(returnShare) => update('intercity', { returnShare })} />
+                  <Field id="icMin" label={`Minimum fare (${CURRENCY_SYMBOL})`} step="1" value={form.intercity.minimumFare} onChange={(minimumFare) => update('intercity', { minimumFare })} />
+                </div>
+                {(() => {
+                  const p = intercityNumbers(form.intercity);
+                  return (
+                    <div className="rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
+                      <p className="font-medium text-gray-900">Examples</p>
+                      <p className="mt-1">
+                        {[60, 100, 150, 250].map((km) => `${km} km → ${CURRENCY_SYMBOL}${intercityFareExample(km, p).toFixed(2)}`).join(' · ')}
+                      </p>
+                      <p className="mt-1 text-xs text-gray-500">
+                        Distance is a straight line, which is usually 20–30% shorter than the road. Accra to Kumasi is
+                        about 200 km straight (about 250 km by road). Commission is the ride commission.
+                      </p>
+                    </div>
+                  );
+                })()}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <Field id="icFreeHours" label="Free cancellation until (hours before pickup)" step="0.5" value={form.intercity.cancelFreeHours} onChange={(cancelFreeHours) => update('intercity', { cancelFreeHours })} />
+                  <Field id="icFee" label="Late cancellation fee (% of fare)" hint="Goes to the driver; the rest is refunded" step="1" max="100" value={form.intercity.cancelFeeRate} onChange={(cancelFeeRate) => update('intercity', { cancelFeeRate })} />
+                  <Field id="icAlert" label="Alert the team if no driver (hours before pickup)" step="0.5" value={form.intercity.noDriverAlertHours} onChange={(noDriverAlertHours) => update('intercity', { noDriverAlertHours })} />
+                  <Field id="icMinAhead" label="Book at least (hours ahead)" step="0.5" value={form.intercity.minHoursAhead} onChange={(minHoursAhead) => update('intercity', { minHoursAhead })} />
+                  <Field id="icMaxAhead" label="Book up to (days ahead)" step="1" value={form.intercity.maxDaysAhead} onChange={(maxDaysAhead) => update('intercity', { maxDaysAhead })} />
+                </div>
+                <p className="text-xs text-gray-500">
+                  Cancelling is always free before a driver accepts. A trip for now that no driver takes in 10 minutes,
+                  or a scheduled trip nobody takes by 30 minutes after pickup time, is cancelled and refunded in full.
+                </p>
               </CardContent>
             </Card>
           ) : null}

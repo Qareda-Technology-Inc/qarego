@@ -11,7 +11,7 @@ type Props = {
   data: Restaurant[];
   onPressRestaurant: (id: string) => void;
   badge?: (r: Restaurant) => string | null;
-  deliveryAmount?: (r: Restaurant) => number | undefined;
+  deliveryAmount?: (r: Restaurant) => number | null | undefined;
   compact?: boolean;
 };
 

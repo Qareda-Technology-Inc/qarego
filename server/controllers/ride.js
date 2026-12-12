@@ -24,6 +24,8 @@ import {
 import { settleFoodOrderOnDelivery } from "../utils/foodOrderSettlement.js";
 import { applyRestaurantAction } from "../utils/foodOrderFlow.js";
 import { assertServiceAvailableAt } from "../utils/serviceZones.js";
+import { intercityPolicy } from "../utils/intercityFare.js";
+import { onIntercityRideAccepted, onIntercityRideCompleted } from "../utils/intercityTrips.js";
 import {
   canRiderReceiveOffer,
   getEligibilityRejectReason,
@@ -105,7 +107,11 @@ async function loadStoreRideBreakdowns(rides) {
 /** GET /ride/fare-rates — platform distance fare config for ride & parcel booking */
 export const getFareRates = async (req, res) => {
   const settings = await getSettings();
-  res.status(StatusCodes.OK).json({ fareRates: settings?.fareRates ?? null });
+  res.status(StatusCodes.OK).json({
+    fareRates: settings?.fareRates ?? null,
+    // Out-of-town car trips: on/off, pricing and booking window (utils/intercityFare.js).
+    intercity: intercityPolicy(settings),
+  });
 };
 
 export const createRide = async (req, res) => {
@@ -407,6 +413,7 @@ export const acceptRide = async (req, res) => {
     req.io.to(`ride_${rideId}`).emit("rideAccepted");
 
     if (ride.serviceType === "DELIVERY") void notifyParcelRecipient(Ride, ride._id);
+    if (ride.intercityTrip) await onIntercityRideAccepted(ride, req.io);
 
     if (ride.serviceType === "FOOD" && ride.foodOrder) {
       const foodOrder = await FoodOrder.findById(ride.foodOrder)
@@ -574,9 +581,11 @@ export const updateRideStatus = async (req, res) => {
     // For customer mobile-money rides/parcels, payment is collected AFTER
     // completion — defer settlement until the payment is confirmed.
     if (status === "COMPLETED" && ride.rider) {
+      // Out-of-town trips are paid upfront (already PAID), so they settle straight away.
       const deferForMomo =
         (ride.serviceType === "RIDE" || ride.serviceType === "DELIVERY") &&
-        ride.paymentMethod === "MOBILE_MONEY";
+        ride.paymentMethod === "MOBILE_MONEY" &&
+        ride.paymentStatus !== "PAID";
       if (isGasCollect) {
         // Paid with the return leg, when the whole round trip is settled.
       } else if (ride.serviceType === "FOOD" && ride.foodOrder) {
@@ -605,6 +614,8 @@ export const updateRideStatus = async (req, res) => {
         settings
       );
     }
+
+    if (status === "COMPLETED" && ride.intercityTrip) await onIntercityRideCompleted(ride, req.io);
 
     req.io.to(`ride_${rideId}`).emit("rideUpdate", ride);
 

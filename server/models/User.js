@@ -148,6 +148,8 @@ const userSchema = new Schema(
           FOOD: { enabled: true },
         }),
       },
+      /** Car drivers who take out-of-town trips (off by default). */
+      intercityTrips: { type: Boolean, default: false },
       /** Last applied quick preset: all | ride_only | delivery_only | parcel_only | food_only | custom */
       servicePreset: {
         type: String,

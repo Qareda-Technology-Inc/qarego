@@ -5,6 +5,7 @@ import path from "path";
 import { calculateFare, calculateFoodDeliveryFee } from "../mapUtils";
 import { calculateServiceFee } from "../feeUtils";
 import { breakdownFromDispatchMeta } from "../earningsBreakdown";
+import { calculateIntercityFare, intercityCancelSplit } from "../intercityFare";
 
 // mapUtils pulls in the user store (native MMKV); the fare helpers don't use it.
 jest.mock("@/store/userStore", () => ({ useUserStore: { getState: () => ({}) } }));
@@ -50,6 +51,18 @@ describe("money rules match the server", () => {
       expect(b?.commissionAmount).toBe(c.expected.commissionAmount);
       expect(b?.netEarning).toBe(c.expected.netEarning);
       expect(b?.commissionPercent).toBe(c.expected.commissionPercent);
+    }
+  });
+  test("out-of-town fares and cancellation split", () => {
+    const policy = cases.intercity.policy;
+    for (const c of cases.intercity.fares) {
+      expect(calculateIntercityFare(c.distanceKm, policy)).toBe(c.expected);
+    }
+    for (const c of cases.intercity.cancelSplits) {
+      const got = intercityCancelSplit(c.fare, c.rate);
+      expect(got.fee).toBe(c.fee);
+      expect(got.refund).toBe(c.refund);
+      expect(round2(got.fee + got.refund)).toBe(c.fare);
     }
   });
 });

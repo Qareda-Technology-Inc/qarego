@@ -16,6 +16,8 @@ import { getSettings } from '../utils/tripSettlement.js';
 import { settleFoodOrderOnDelivery, settlementStatusFor, syncRiderDeliveryPay } from '../utils/foodOrderSettlement.js';
 import { applyRefundOutcome, startRefundIfDue } from '../utils/orderRefunds.js';
 import { reconcilePaystackRidePayment } from '../utils/ridePayments.js';
+import IntercityTrip from '../models/IntercityTrip.js';
+import { applyIntercityRefundOutcome, reconcileIntercityPayment } from '../utils/intercityTrips.js';
 import { pharmacyQuotePending } from '../utils/pharmacyQuote.js';
 import { startPaidPharmacyOrder } from '../utils/pharmacyRequests.js';
 import { getSocketServer } from '../utils/socketServer.js';
@@ -133,7 +135,8 @@ export async function reconcilePaystackFoodPayment(payment) {
   console.warn('[paystack] food payment amount mismatch:', latest.clientReference, result.amount, latest.amount);
 }
 
-async function startPaystackCheckout(req, { amount, reference, label, metadata }) {
+/** Open a Paystack checkout for the signed-in customer (also used by out-of-town trips). */
+export async function startPaystackCheckout(req, { amount, reference, label, metadata }) {
   if (!isPaystackConfigured()) {
     throw new Error("Mobile money payments aren't set up yet. Please pay in cash.");
   }
@@ -718,6 +721,8 @@ export const paystackWebhook = async (req, res) => {
     const txRef = req.body?.data?.transaction_reference || req.body?.data?.transaction?.reference;
     if (txRef) {
       try {
+        const outcome = event === 'refund.processed' ? 'processed' : 'failed';
+        if (await applyIntercityRefundOutcome(txRef, outcome, req.body?.data?.merchant_note)) return;
         await applyRefundOutcome(txRef, event === 'refund.processed' ? 'processed' : 'failed', req.body?.data?.merchant_note);
       } catch (err) {
         console.error('[paystack] refund webhook handling failed:', txRef, err.message);
@@ -743,6 +748,11 @@ export const paystackWebhook = async (req, res) => {
     const payment = await FoodPayment.findOne({ clientReference: reference });
     if (payment) {
       await reconcilePaystackFoodPayment(payment);
+      return;
+    }
+    const intercity = await IntercityTrip.findOne({ paymentReference: reference });
+    if (intercity) {
+      await reconcileIntercityPayment(intercity, req.io || getSocketServer());
       return;
     }
     const ride = await Ride.findOne({ paymentReference: reference });

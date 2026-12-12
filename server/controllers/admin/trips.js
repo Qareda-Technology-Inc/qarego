@@ -1,4 +1,5 @@
 // Admin trips: lists, detail, live map and manual dispatch.
+import { onIntercityRideAccepted } from '../../utils/intercityTrips.js';
 import User from "../../models/User.js";
 import Ride, { RIDE_CODE_FIELDS } from "../../models/Ride.js";
 import { StatusCodes } from "http-status-codes";
@@ -167,6 +168,7 @@ export const assignRideToDriver = async (req, res) => {
     ride.status = 'START';
     ride.otp = ride.otp || generateOTP();
     await ride.save();
+    if (ride.intercityTrip) await onIntercityRideAccepted(ride, req.app.get('io'));
 
     const io = req.app.get('io');
     if (io) {

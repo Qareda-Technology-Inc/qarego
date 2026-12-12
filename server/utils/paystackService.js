@@ -151,16 +151,19 @@ export async function fetchPaystackTransferStatus(reference) {
 /* ---------------- Refunds ---------------- */
 
 /**
- * Refund a paid transaction in full. Returns { success, id, status, error }.
+ * Refund a paid transaction, in full or `amount` cedis of it. Returns { success, id, status, error }.
  * Paystack processes it in the background; refund.processed / refund.failed webhooks follow.
  */
-export async function refundPaystackTransaction(reference, reason) {
+export async function refundPaystackTransaction(reference, reason, { amount = null, customerNote = null } = {}) {
   try {
-    const data = await paystack("POST", "/refund", {
+    const body = {
       transaction: reference,
       merchant_note: String(reason || "Order cancelled").slice(0, 200),
-      customer_note: "Your QareGO order was cancelled. This is your refund.",
-    });
+      customer_note: customerNote || "Your QareGO order was cancelled. This is your refund.",
+    };
+    // A part refund (cedis → pesewas); without it Paystack refunds the whole payment.
+    if (amount != null) body.amount = Math.round(Number(amount) * 100);
+    const data = await paystack("POST", "/refund", body);
     return { success: true, id: String(data.id || ""), status: String(data.status || "pending") };
   } catch (err) {
     return { success: false, error: err.message || "Refund failed", data: err.paystack };

@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { calculateFare, calculateFoodDeliveryFee } from "../utils/mapUtils.js";
 import { computeFoodServiceFee } from "../utils/foodServiceFee.js";
 import { buildEarningsBreakdown } from "../utils/earningsBreakdown.js";
+import { calculateIntercityFare, intercityCancelSplit, intercityPolicy } from "../utils/intercityFare.js";
 import {
   buildCourierCashCollection,
   computeFoodOrderSplit,
@@ -76,5 +77,18 @@ test("food order split and courier cash collection", () => {
       null,
       "MoMo orders have no cash to collect"
     );
+  }
+});
+
+test("out-of-town fares and cancellation split", () => {
+  const policy = intercityPolicy({ intercity: cases.intercity.policy });
+  for (const c of cases.intercity.fares) {
+    assert.equal(calculateIntercityFare(c.distanceKm, policy), c.expected, `${c.distanceKm} km`);
+  }
+  for (const c of cases.intercity.cancelSplits) {
+    const got = intercityCancelSplit(c.fare, c.rate);
+    assert.equal(got.fee, c.fee);
+    assert.equal(got.refund, c.refund);
+    assert.equal(round2(got.fee + got.refund), c.fare);
   }
 });

@@ -150,5 +150,58 @@
         "platformShare": 1.64
       }
     }
-  ]
+  ],
+  "intercity": {
+    "policy": {
+      "enabled": true,
+      "minKm": 40,
+      "baseFare": 50,
+      "perKmRate": 6,
+      "returnShare": 0.3,
+      "minimumFare": 300,
+      "cancelFreeHours": 2,
+      "cancelFeeRate": 0.1,
+      "minHoursAhead": 2,
+      "maxDaysAhead": 14,
+      "noDriverAlertHours": 3
+    },
+    "fares": [
+      {
+        "distanceKm": 80,
+        "expected": 674
+      },
+      {
+        "distanceKm": 40.5,
+        "expected": 365.9
+      },
+      {
+        "distanceKm": 20,
+        "expected": 300
+      },
+      {
+        "distanceKm": 123.456,
+        "expected": 1012.96
+      }
+    ],
+    "cancelSplits": [
+      {
+        "fare": 674,
+        "rate": 0.1,
+        "fee": 67.4,
+        "refund": 606.6
+      },
+      {
+        "fare": 1012.96,
+        "rate": 0.1,
+        "fee": 101.3,
+        "refund": 911.66
+      },
+      {
+        "fare": 365.9,
+        "rate": 0,
+        "fee": 0,
+        "refund": 365.9
+      }
+    ]
+  }
 }

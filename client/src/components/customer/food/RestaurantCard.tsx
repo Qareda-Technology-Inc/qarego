@@ -23,13 +23,15 @@ import {
   formatPrepWindow,
 } from "@/styles/foodStyles";
 import { resolveMediaUrl } from "@/utils/mediaUrl";
+import { TOO_FAR_SHORT } from "@/utils/deliveryRange";
 
 type Props = {
   restaurant: Restaurant;
   onPress: () => void;
   variant?: "list" | "carousel" | "carouselQuick" | "grid" | "fullWidth";
   badgeLabel?: string;
-  deliveryAmount?: number;
+  /** number = fee; null = too far to deliver; undefined = no address yet. */
+  deliveryAmount?: number | null;
 };
 
 /** Compact store tile — fixed height so 2-column rows stay aligned. */
@@ -52,8 +54,12 @@ const RestaurantCard: FC<Props> = ({
   const emoji = restaurant.imageEmoji || "🍽️";
   const coverUrl = resolveMediaUrl(restaurant.imageUrl);
   const heroBg = coverUrl ? "#f3f4f6" : cuisineHeroBg(restaurant.cuisine);
-  const deliveryLabel =
-    deliveryAmount != null ? formatCurrency(deliveryAmount) : "GH₵--";
+  const tooFar = deliveryAmount === null;
+  const deliveryLabel = tooFar
+    ? TOO_FAR_SHORT
+    : deliveryAmount != null
+      ? formatCurrency(deliveryAmount)
+      : "GH₵--";
 
   return (
     <TouchableOpacity

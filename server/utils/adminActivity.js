@@ -7,6 +7,7 @@ import AdminActivity from "../models/AdminActivity.js";
 import User from "../models/User.js";
 import Restaurant from "../models/Restaurant.js";
 import Ride from "../models/Ride.js";
+import IntercityTrip from "../models/IntercityTrip.js";
 import FoodOrder from "../models/FoodOrder.js";
 import FoodPayment from "../models/FoodPayment.js";
 import CommerceStoreType from "../models/CommerceStoreType.js";
@@ -93,6 +94,8 @@ const RULES = [
   ["DELETE", "/admin/store-types/:id", "catalog", "store_type.delete", "deleted store type {t}"],
   // Trips and orders
   ["POST", "/admin/rides/:id/assign", "trip", "trip.assign", "assigned a rider to trip {t}"],
+  ["POST", "/admin/intercity/:id/cancel", "trip", "intercity.cancel", ({ body, t }) =>
+    `cancelled and refunded out-of-town trip ${t}${body?.reason ? `. Reason: ${body.reason}` : ""}`],
   ["POST", "/admin/trips/:id/payment", "money", "trip.payment", ({ body, t }) =>
     body.action === "write_off" ? `wrote off unpaid trip ${t} (QareGO paid the rider)` : `marked unpaid trip ${t} as paid in cash`],
   ["PATCH", "/food/admin/orders/:id", "order", "order.action", ({ body, t }) =>
@@ -171,6 +174,12 @@ async function labelFor(type, id, action) {
     if (action === "order.retry_payout") {
       const p = await FoodPayment.findById(id).select("order").lean();
       return p?.order ? shortId(p.order) : null;
+    }
+    if (action?.startsWith("intercity.")) {
+      const trip = await IntercityTrip.findById(id).select("pickup.address drop.address").lean();
+      if (!trip) return null;
+      const short = (a) => String(a || "").split(",")[0].trim();
+      return `${shortId(id)} (${short(trip.pickup?.address)} → ${short(trip.drop?.address)})`;
     }
     if (action?.startsWith("trip.") || type === "trip") {
       const r = await Ride.findById(id).select("_id").lean();
