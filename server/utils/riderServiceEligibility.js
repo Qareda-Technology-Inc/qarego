@@ -13,6 +13,40 @@ export function normalizeVehicleCategory(category) {
   return "motorcycle";
 }
 
+const LEGACY_RIDE_VEHICLES = {
+  bike: "motorcycle",
+  auto: "pragya",
+  cabEconomy: "comfort",
+  cabPremium: "comfort",
+};
+
+/** Vehicle the customer booked, in rider categories (old ride values mapped). */
+export function getRideVehicleCategory(ride) {
+  const v = String(ride?.vehicle || "");
+  if (LEGACY_RIDE_VEHICLES[v]) return LEGACY_RIDE_VEHICLES[v];
+  const c = v.toLowerCase();
+  return ["motorcycle", "pragya", "comfort"].includes(c) ? c : null;
+}
+
+/**
+ * Whether the rider's vehicle fits the ride they'd be offered.
+ * - Passenger rides: the rider's vehicle must be the one the customer booked.
+ * - Parcels: large parcels (booked as pragya) need a pragya; small parcels
+ *   (motorbike) can go to any vehicle that does parcels.
+ * - Food / store orders: decided by the vehicle capability policy instead.
+ */
+export function riderVehicleMatchesRide(rider, ride) {
+  const wanted = getRideVehicleCategory(ride);
+  if (!wanted) return true;
+  const serviceType = getRideEligibilityServiceType(ride);
+  const own = normalizeVehicleCategory(rider?.driverDetails?.vehicle?.category);
+  if (serviceType === "RIDE") return own === wanted;
+  if (serviceType === "DELIVERY") return wanted === "motorcycle" || own === wanted;
+  return true;
+}
+
+const VEHICLE_LABELS = { motorcycle: "motorbike", pragya: "pragya", comfort: "car" };
+
 /** Map ride document to eligibility service type. */
 export function getRideEligibilityServiceType(ride) {
   const st = ride?.serviceType || "RIDE";
@@ -77,6 +111,7 @@ export function canRiderReceiveOffer(rider, ride, settings = {}) {
   const vehicle = rider.driverDetails?.vehicle?.category;
   const supported = getVehicleSupportedServices(vehicle, settings);
   if (!supported.includes(serviceType)) return false;
+  if (!riderVehicleMatchesRide(rider, ride)) return false;
   // Out-of-town trips go only to car drivers who switched them on.
   if (ride?.tripType === "INTERCITY") return isIntercityCarDriver(rider);
   return true;
@@ -125,6 +160,13 @@ export function getEligibilityRejectReason(rider, ride, settings = {}) {
       return `Your vehicle (${vehicle}) is not enabled for food delivery on this platform`;
     }
     return `Your vehicle (${vehicle}) cannot accept this ${label} offer`;
+  }
+
+  if (!riderVehicleMatchesRide(rider, ride)) {
+    const wanted = VEHICLE_LABELS[getRideVehicleCategory(ride)];
+    return serviceType === "DELIVERY"
+      ? `This parcel needs a ${wanted}; your vehicle is a ${VEHICLE_LABELS[vehicle]}`
+      : `The customer booked a ${wanted}; your vehicle is a ${VEHICLE_LABELS[vehicle]}`;
   }
 
   if (ride?.tripType === "INTERCITY" && !isIntercityCarDriver(rider)) {

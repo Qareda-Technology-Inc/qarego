@@ -31,6 +31,7 @@ You must be at least 18, hold a valid licence for your vehicle, and keep your ve
 
 - Tap **Go on duty** to receive offers, and **Go off duty** when you stop. Keep the app open and location on while on duty, so customers can follow you and QareGO can find jobs near you.
 - **Choose your services** in the app: rides, parcels and store deliveries. You only get offers for what you've switched on and what your vehicle can do.
+- **Rides match the vehicle the customer booked.** A motorbike ride goes to motorbike riders, a pragya ride to pragya riders and a car ride to car drivers. Large parcels go to pragya riders only. Small parcels can go to any vehicle that does parcels.
 - Each **offer** rings and shows the pickup, the drop-off and **what you'll earn**. Accept it or let it go.
 
 **Declining offers.** You're free to decline, but each decline counts as a **reliability strike** for that service. At **5 strikes**, offers for that service pause for **24 hours**. Every job you complete removes a strike. (These numbers are QareGO's current settings and may change; the app shows your reliability.)
