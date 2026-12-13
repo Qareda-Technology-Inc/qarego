@@ -88,6 +88,16 @@ const settingsSchema = new Schema(
       min: 0,
       max: 365,
     },
+    /**
+     * Days before a store's free period ends that its owner gets an SMS/push reminder (and the
+     * portal shows a notice). 0 = no reminder. See utils/freePeriodReminders.js.
+     */
+    storeFreePeriodReminderDays: {
+      type: Number,
+      default: 5,
+      min: 0,
+      max: 30,
+    },
     /** Rider commission on food delivery fee (0 = rider keeps full delivery fee). */
     foodDeliveryCommissionRate: {
       type: Number,

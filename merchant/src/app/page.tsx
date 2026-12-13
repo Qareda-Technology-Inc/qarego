@@ -20,6 +20,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { VerticalIcon } from "@/components/VerticalIcon";
+import { FreePeriodNotice } from "@/components/FreePeriodNotice";
 import { GoLiveChecklist, reviewBadge, type Readiness, type ReviewStatus } from "@/components/GoLiveChecklist";
 
 type StoreOverview = {
@@ -113,6 +114,10 @@ export default function HomePage() {
       <p className="text-muted mb-6">
         Welcome back{user?.name ? `, ${user.name}` : ""}. Here&apos;s how all your stores are doing today.
       </p>
+
+      <div className="mb-6 empty:hidden">
+        <FreePeriodNotice />
+      </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-8">
         <StatCard label="Stores" value={totals ? String(totals.stores) : "—"} icon={Store} />

@@ -113,7 +113,7 @@ You earn the **price of the items** in each order, minus QareGO's commission.
 
 ### Free period for new stores
 
-QareGO may give a new store a **free period with no commission at all**. The portal shows "No QareGO commission until [date]" on your Transactions page, and each free order is marked **No commission**. When the period ends, the normal commission applies automatically. An order placed during the free period stays free, even if it's delivered later.
+QareGO may give a new store a **free period with no commission at all**. The portal shows "No QareGO commission until [date]" on your Transactions page, and each free order is marked **No commission**. When the period ends, the normal commission applies automatically. An order placed during the free period stays free, even if it's delivered later. QareGO reminds you by SMS a few days before it ends (5 days by default), and again on the day it ends. Your Overview and Transactions pages show the same notice.
 
 ### How you're paid
 

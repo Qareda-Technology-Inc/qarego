@@ -14,6 +14,7 @@ import {
   getMyOverview,
   getMyFinance,
   getMyLedger,
+  getMyFreePeriodNotices,
   startStorePayment,
   getStorePaymentStatus,
   getMyRestaurant,
@@ -68,6 +69,7 @@ router.delete("/categories/:id", requireOwner, deleteMyCategory);
 router.get("/overview", requireOwner, getMyOverview);
 router.get("/finance", requireOwner, getMyFinance);
 router.get("/ledger", requireOwner, getMyLedger);
+router.get("/free-period-notices", requireOwner, getMyFreePeriodNotices);
 router.get("/statement", requireOwner, getMyStatement);
 router.get("/statement.csv", requireOwner, downloadMyStatement);
 // Owners see every store (or one); cooks see the store they work at.

@@ -7,6 +7,7 @@ import { formatCurrency } from "@/lib/currency";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/Button";
 import { StoreLedgerSection } from "@/components/StoreLedgerSection";
+import { FreePeriodNotice } from "@/components/FreePeriodNotice";
 import { useFeatures } from "@/lib/features";
 import {
   Wallet,
@@ -254,6 +255,10 @@ export default function TransactionsPage() {
           {error}
         </div>
       ) : null}
+
+      <div className="mb-6 empty:hidden">
+        <FreePeriodNotice />
+      </div>
 
       {freePeriods.length ? (
         <div className="mb-6 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">

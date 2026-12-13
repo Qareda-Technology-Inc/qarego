@@ -48,6 +48,7 @@ export const updateSettingsAdmin = async (req, res) => {
       foodServiceFeeMax,
       foodDeliveryCommissionRate,
       storeFreePeriodDays,
+      storeFreePeriodReminderDays,
       storeDebtLimit,
       lateCancelFee,
       lateCancelLimit,
@@ -131,6 +132,9 @@ export const updateSettingsAdmin = async (req, res) => {
     }
     if (Number.isInteger(storeFreePeriodDays) && storeFreePeriodDays >= 0 && storeFreePeriodDays <= 365) {
       settings.storeFreePeriodDays = storeFreePeriodDays;
+    }
+    if (Number.isInteger(storeFreePeriodReminderDays) && storeFreePeriodReminderDays >= 0 && storeFreePeriodReminderDays <= 30) {
+      settings.storeFreePeriodReminderDays = storeFreePeriodReminderDays;
     }
     if (typeof foodDeliveryCommissionRate === 'number' && foodDeliveryCommissionRate >= 0 && foodDeliveryCommissionRate <= 1) {
       settings.foodDeliveryCommissionRate = foodDeliveryCommissionRate;

@@ -11,6 +11,7 @@ import { cancelStaleUnpaidOrders } from "./unpaidOrders.js";
 import { processWaitingOrders } from "./orderWaitAlerts.js";
 import { processNoRiderJobs } from "./noRiderAlerts.js";
 import { processIntercityTrips } from "./intercityTrips.js";
+import { processFreePeriodReminders } from "./freePeriodReminders.js";
 import { expireStalePharmacyPrices } from "./pharmacyRequests.js";
 
 const POLL_MS = 30_000;
@@ -114,6 +115,9 @@ export function startFoodCourierBroadcastScheduler(io) {
     });
     processIntercityTrips(io).catch((err) => {
       console.error("[intercity] scheduler error:", err?.message || err);
+    });
+    processFreePeriodReminders().catch((err) => {
+      console.error("[free-period] reminder error:", err?.message || err);
     });
     expireStalePharmacyPrices(io).catch((err) => {
       console.error("[food] pharmacy price expiry error:", err?.message || err);

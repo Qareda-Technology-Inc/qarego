@@ -14,6 +14,7 @@ import { merchantPortalBase } from "../../utils/portalOrigins.js";
 import { reconcileStorePayment } from "../../utils/storePayments.js";
 import { storeDebtStatus } from "../../utils/storeDebt.js";
 import { getSettings } from "../../utils/tripSettlement.js";
+import { freePeriodNoticesFor } from "../../utils/freePeriodReminders.js";
 
 // A MoMo order pays the store and the rider separately. The store sees only its own payout, so
 // a failed rider transfer doesn't show as "failed" on an order the store was paid for.
@@ -466,4 +467,9 @@ export const getStorePaymentStatus = async (req, res) => {
   }
   const store = await Restaurant.findById(payment.restaurant).select("commissionOwed").lean();
   res.status(StatusCodes.OK).json({ status: fresh.status, amount: fresh.amount, owed: round2(store?.commissionOwed) });
+};
+
+/** GET /merchant/free-period-notices — owner's stores whose free period ends soon or just ended. */
+export const getMyFreePeriodNotices = async (req, res) => {
+  res.status(StatusCodes.OK).json({ notices: await freePeriodNoticesFor(req.user.id) });
 };

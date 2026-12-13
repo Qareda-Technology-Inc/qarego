@@ -92,6 +92,7 @@ type Form = {
     debtLimit: string;
     minCashout: string;
     storeFreeDays: string;
+    storeFreeReminderDays: string;
     storeDebtLimit: string;
     lateCancelFee: string;
     lateCancelLimit: string;
@@ -179,6 +180,7 @@ function formFromSettings(data: any): Form {
       debtLimit: String(data.debtLimit ?? -100),
       minCashout: String(data.minCashoutAmount ?? 1),
       storeFreeDays: String(data.storeFreePeriodDays ?? 0),
+      storeFreeReminderDays: String(data.storeFreePeriodReminderDays ?? 5),
       storeDebtLimit: String(data.storeDebtLimit ?? 0),
       lateCancelFee: String(data.lateCancelFee ?? 0),
       lateCancelLimit: String(data.lateCancelLimit ?? 0),
@@ -248,6 +250,10 @@ function payloadFor(tab: TabKey, f: Form): Record<string, unknown> | string {
       if (!Number.isInteger(storeFreePeriodDays) || storeFreePeriodDays < 0 || storeFreePeriodDays > 365) {
         return 'Free period for new stores must be a whole number of days, from 0 to 365.';
       }
+      const storeFreePeriodReminderDays = Number(f.commission.storeFreeReminderDays || 0);
+      if (!Number.isInteger(storeFreePeriodReminderDays) || storeFreePeriodReminderDays < 0 || storeFreePeriodReminderDays > 30) {
+        return 'The free period reminder must be a whole number of days, from 0 to 30.';
+      }
       return {
         commissionRate: parsePercent(f.commission.global, 0.15),
         commissionByService: {
@@ -258,6 +264,7 @@ function payloadFor(tab: TabKey, f: Form): Record<string, unknown> | string {
         debtLimit,
         minCashoutAmount: parseMoney(f.commission.minCashout, 1),
         storeFreePeriodDays,
+        storeFreePeriodReminderDays,
         storeDebtLimit: parseMoney(f.commission.storeDebtLimit, 0),
         lateCancelFee: parseMoney(f.commission.lateCancelFee, 0),
         lateCancelLimit: Math.max(0, parseInt(f.commission.lateCancelLimit, 10) || 0),
@@ -634,7 +641,7 @@ function SettingsTabs() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="max-w-xs">
+                  <div className="grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
                     <Field
                       id="storeFreePeriodDays"
                       label="Days without commission"
@@ -643,6 +650,15 @@ function SettingsTabs() {
                       max="365"
                       value={form.commission.storeFreeDays}
                       onChange={(storeFreeDays) => update('commission', { storeFreeDays })}
+                    />
+                    <Field
+                      id="storeFreePeriodReminderDays"
+                      label="Remind the owner (days before it ends)"
+                      hint="SMS and push to the owner, plus a notice in their portal. They get another message the day it ends. 0 = no reminder."
+                      step="1"
+                      max="30"
+                      value={form.commission.storeFreeReminderDays}
+                      onChange={(storeFreeReminderDays) => update('commission', { storeFreeReminderDays })}
                     />
                   </div>
                 </CardContent>

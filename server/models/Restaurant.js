@@ -50,6 +50,9 @@ const restaurantSchema = new Schema(
     commissionFreeUntil: { type: Date, default: null },
     /** When a free period was first given or last changed; a store only gets the automatic one once. */
     commissionFreeSetAt: { type: Date, default: null },
+    /** The free-period end date the owner was reminded about / told had ended (once per date). */
+    freePeriodReminderFor: { type: Date, default: null },
+    freePeriodEndedNoticeFor: { type: Date, default: null },
     /** Where the store's share of mobile money orders is sent (Paystack transfer to MoMo). */
     payoutConfig: {
       instantPayoutEnabled: { type: Boolean, default: false },
