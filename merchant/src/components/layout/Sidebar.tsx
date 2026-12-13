@@ -12,6 +12,8 @@ import {
   LayoutDashboard,
   History,
   Wallet,
+  FileText,
+  Star,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
@@ -26,9 +28,11 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const navigation = [
     { name: "Overview", href: "/", icon: LayoutDashboard, show: isOwner, exact: true },
     { name: "Transactions", href: "/transactions", icon: Wallet, show: isOwner },
+    { name: "Statements", href: "/statements", icon: FileText, show: isOwner },
     { name: copy.ordersTab, href: "/orders", icon: ClipboardList, show: true, exact: true },
     { name: "Order history", href: "/orders/history", icon: History, show: true },
     { name: copy.menuNav, href: "/menu", icon: UtensilsCrossed, show: true },
+    { name: "Reviews", href: "/reviews", icon: Star, show: true },
     { name: copy.cooksNav, href: "/cooks", icon: ChefHat, show: isOwner },
     { name: "Stores", href: "/stores", icon: Store, show: isOwner },
     { name: "Settings", href: "/settings", icon: Settings, show: isOwner },

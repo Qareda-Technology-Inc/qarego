@@ -44,6 +44,7 @@ import {
   deleteCook,
 } from "../controllers/merchant.js";
 import { merchantListStoreTypes } from "../controllers/commerceStoreType.js";
+import { getMyStatement, downloadMyStatement, getMyReviews } from "../controllers/merchant/statements.js";
 
 const router = express.Router();
 
@@ -67,6 +68,10 @@ router.delete("/categories/:id", requireOwner, deleteMyCategory);
 router.get("/overview", requireOwner, getMyOverview);
 router.get("/finance", requireOwner, getMyFinance);
 router.get("/ledger", requireOwner, getMyLedger);
+router.get("/statement", requireOwner, getMyStatement);
+router.get("/statement.csv", requireOwner, downloadMyStatement);
+// Owners see every store (or one); cooks see the store they work at.
+router.get("/reviews", requireMerchantRole, getMyReviews);
 router.post("/balance/pay", requireOwner, startStorePayment);
 router.get("/balance/pay/:reference", requireOwner, getStorePaymentStatus);
 

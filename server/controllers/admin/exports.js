@@ -5,12 +5,11 @@ import FoodOrder from "../../models/FoodOrder.js";
 import IntercityTrip from "../../models/IntercityTrip.js";
 import Transaction from "../../models/Transaction.js";
 import { BadRequestError } from "../../errors/index.js";
+import { readDayRange } from "../../utils/dayRange.js";
 import { toCsv, csvDate, csvMoney, csvPhone } from "../../utils/csv.js";
 import { buildMoneyMovements } from "./money.js";
 import { recordAdminExport } from "../../utils/adminActivity.js";
 
-const DAY = 86_400_000;
-const MAX_DAYS = 366;
 const shortId = (id) => (id ? String(id).slice(-6).toUpperCase() : "");
 const nameOf = (u) => u?.name || "";
 const phoneOf = (u) => csvPhone(u?.phone);
@@ -21,23 +20,7 @@ const titleCase = (s) =>
     .replace(/^\w/, (c) => c.toUpperCase());
 
 /** "2026-10-01" → that day's midnight in Ghana (UTC). Both days are included. */
-export function readExportRange(query) {
-  const day = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? new Date(`${v}T00:00:00.000Z`) : null);
-  const today = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00.000Z");
-  const toDay = day(query.to) || today;
-  const fromDay = day(query.from) || new Date(toDay.getTime() - 29 * DAY);
-  if (Number.isNaN(fromDay.getTime()) || Number.isNaN(toDay.getTime())) {
-    throw new BadRequestError("Pick a valid date range");
-  }
-  if (fromDay > toDay) throw new BadRequestError("The start date is after the end date");
-  if ((toDay - fromDay) / DAY + 1 > MAX_DAYS) throw new BadRequestError("Pick a range of one year or less");
-  return {
-    from: fromDay,
-    to: new Date(toDay.getTime() + DAY - 1),
-    fromKey: fromDay.toISOString().slice(0, 10),
-    toKey: toDay.toISOString().slice(0, 10),
-  };
-}
+export const readExportRange = (query) => readDayRange(query);
 
 const VEHICLE = { motorcycle: "Motorbike", pragya: "Pragya", comfort: "Car", bike: "Motorbike", auto: "Pragya" };
 const RIDE_STATUS = {

@@ -143,6 +143,10 @@ The **Transactions** page shows every order with its date, customer, payment met
 - **Pending**: the order isn't finished yet.
 - **Payout failed**: the mobile money payment didn't go through. QareGO retries it. Check your payout number is right.
 
+**Statements.** The **Statements** page gives you a statement for last month, this month, last week or any dates you pick, for one store or all of them. It shows your delivered orders, sales, QareGO's commission and your earnings; how the money reached you (MoMo payouts, cash from couriers, cash at the counter); and your balance with QareGO at the start and end of the period. Print it, save it as a PDF, or download a spreadsheet (CSV) for your accountant.
+
+**Reviews.** The **Reviews** page shows your average rating, how many customers gave each number of stars, and every comment, with the order number. Only the customer's first name is shown. Cook accounts can see their store's reviews too.
+
 ## 7. Cancellations
 
 - **Customers** can cancel a store order only until you accept it. If they paid by mobile money, they're refunded automatically.
