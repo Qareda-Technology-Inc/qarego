@@ -290,6 +290,27 @@ export async function recordAdminActivity(req, res) {
   }
 }
 
+/** Record a CSV download (it holds customers' and riders' names and phones). Never throws. */
+export async function recordAdminExport(req, { label, fromKey, toKey, rows }) {
+  try {
+    const actor = await User.findById(req.user.id).select("name username adminRole").lean();
+    await AdminActivity.create({
+      actor: req.user.id,
+      actorName: actor?.name || actor?.username || null,
+      actorRole: adminRoleOf(actor),
+      action: "export.download",
+      area: "export",
+      summary: `downloaded ${label.toLowerCase()} from ${fromKey} to ${toKey} (${rows} row${rows === 1 ? "" : "s"})`,
+      details: { from: fromKey, to: toKey, rows },
+      method: "GET",
+      path: `${req.baseUrl}${req.path}`,
+      ip: clientIp(req),
+    });
+  } catch (err) {
+    console.warn("[admin-activity] could not record export:", err?.message || err);
+  }
+}
+
 /** Record an admin sign-in. Never throws. */
 export async function recordAdminSignIn(user, req) {
   try {

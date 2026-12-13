@@ -1,5 +1,6 @@
 import { adminListIntercityTrips, adminCancelIntercityTrip } from "../controllers/intercity.js";
 import { getMoneyMovements } from "../controllers/admin/money.js";
+import { downloadExport } from "../controllers/admin/exports.js";
 import {
   getAdminMe,
   changeMyAdminPassword,
@@ -127,6 +128,7 @@ adminRouter.get('/reports', getReport);
 adminRouter.post('/rides/:rideId/assign', assignRideToDriver);
 adminRouter.get('/finance', getFinanceStats);
 adminRouter.get('/money', getMoneyMovements);
+adminRouter.get('/exports/:kind', downloadExport);
 adminRouter.get('/intercity', adminListIntercityTrips);
 adminRouter.post('/intercity/:id/cancel', adminCancelIntercityTrip);
 adminRouter.get('/store-reviews', adminListStoreReviews);

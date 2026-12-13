@@ -33,6 +33,7 @@ const AREAS: { value: string; label: string }[] = [
   { value: "settings", label: "Settings, push, service areas" },
   { value: "catalog", label: "Store types" },
   { value: "team", label: "Team" },
+  { value: "export", label: "Downloads (CSV exports)" },
   { value: "account", label: "Sign-ins and passwords" },
 ];
 
@@ -41,6 +42,7 @@ const AREA_TONE: Record<string, string> = {
   team: "bg-purple-100 text-purple-800",
   settings: "bg-blue-100 text-blue-800",
   account: "bg-gray-100 text-gray-600",
+  export: "bg-teal-100 text-teal-800",
 };
 
 /** Where an entry's target opens in the portal, if it has a page. */

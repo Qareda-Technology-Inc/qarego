@@ -147,3 +147,22 @@ export async function authFetch(url: string, init: RequestInit = {}): Promise<Re
   }
   return retry;
 }
+
+/** Download a file from the API (e.g. a CSV export) with the session token, as the given name. */
+export async function downloadFromApi(path: string, fallbackName: string) {
+  const res = await authFetch(`${getApiBaseUrl()}${path}`);
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    throw new Error(error.message || error.msg || `Download failed (${res.status})`);
+  }
+  const header = res.headers.get("Content-Disposition") || "";
+  const name = header.match(/filename="([^"]+)"/)?.[1] || fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

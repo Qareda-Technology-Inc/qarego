@@ -7,6 +7,7 @@ import { fetcher } from "@/lib/api";
 import { formatCurrency } from "@/lib/currency";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import { ExportButton } from "@/components/reports/DataExports";
 
 type MoneyRow = {
   kind: string;
@@ -124,6 +125,14 @@ export default function MoneyPage() {
           <Input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} className="mt-1 w-40" />
         </label>
         {loading ? <Loader2 className="mb-2 h-5 w-5 animate-spin text-blue-600" /> : null}
+        <span className="ml-auto">
+          <ExportButton
+            kind={tab === "in" ? "payments" : tab === "out" ? "payouts" : "refunds"}
+            from={from}
+            to={to}
+            label={`Download ${tab === "in" ? "money in" : tab === "out" ? "money out" : "refunds"} (CSV)`}
+          />
+        </span>
       </div>
 
       {error ? <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p> : null}

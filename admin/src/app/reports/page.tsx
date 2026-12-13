@@ -8,6 +8,7 @@ import { formatCurrency } from "@/lib/currency";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/Button";
+import { DataExports } from "@/components/reports/DataExports";
 
 type Totals = {
   trips: number;
@@ -147,11 +148,11 @@ export default function ReportsPage() {
     <div className="min-w-0 space-y-6">
       <PageHeader
         title="Reports"
-        description="Completed trips and delivered orders for any period, compared with the period before it."
+        description="Completed trips and delivered orders for any period, compared with the period before it. Full spreadsheets are at the bottom."
         actions={
           report ? (
             <Button variant="outline" onClick={() => downloadCsv(report)}>
-              <Download className="mr-2 h-4 w-4" /> Download CSV
+              <Download className="mr-2 h-4 w-4" /> Download summary
             </Button>
           ) : null
         }
@@ -322,6 +323,8 @@ export default function ReportsPage() {
           </div>
         </div>
       )}
+
+      <DataExports from={range.from} to={range.to} />
     </div>
   );
 }
